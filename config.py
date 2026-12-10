@@ -44,6 +44,19 @@ def _parse_admin_ids(raw: str) -> tuple[int, ...]:
     return tuple(dict.fromkeys(ids))
 
 
+def _clean_database_url(raw: str) -> str:
+    url = raw.strip()
+    if url.startswith("DATABASE_URL="):
+        url = url[len("DATABASE_URL=") :].strip()
+    if url.lower().startswith("psql "):
+        url = url[5:].strip()
+    if len(url) >= 2 and url[0] == url[-1] and url[0] in ("'", '"'):
+        url = url[1:-1].strip()
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://") :]
+    return url
+
+
 def load_config(env_file: Path | None = None) -> Config:
     """Load settings from `.env` and environment variables."""
     load_dotenv(dotenv_path=env_file or (BASE_DIR / ".env"), override=False)
@@ -65,9 +78,7 @@ def load_config(env_file: Path | None = None) -> Config:
         elif railway_domain:
             mini_app_url = f"https://{railway_domain}"
 
-    raw_db_url = os.getenv("DATABASE_URL", "").strip()
-    if raw_db_url.startswith("postgres://"):
-        raw_db_url = "postgresql://" + raw_db_url[len("postgres://") :]
+    raw_db_url = _clean_database_url(os.getenv("DATABASE_URL", ""))
 
     return Config(
         bot_token=os.getenv("BOT_TOKEN", "").strip(),
