@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from datetime import timedelta, timezone
 from pathlib import Path
@@ -46,12 +47,9 @@ def _parse_admin_ids(raw: str) -> tuple[int, ...]:
 
 def _clean_database_url(raw: str) -> str:
     url = raw.strip()
-    if url.startswith("DATABASE_URL="):
-        url = url[len("DATABASE_URL=") :].strip()
-    if url.lower().startswith("psql "):
-        url = url[5:].strip()
-    if len(url) >= 2 and url[0] == url[-1] and url[0] in ("'", '"'):
-        url = url[1:-1].strip()
+    match = re.search(r"(postgres(?:ql)?://[^\s'\"]+)", url)
+    if match:
+        url = match.group(1)
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://") :]
     return url
