@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shaxsiy hisobchi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#f4f5f7);
+  --card:var(--tg-theme-bg-color,#ffffff);
+  --tx:var(--tg-theme-text-color,#1b1f24);
+  --mut:var(--tg-theme-hint-color,#6b7280);
+  --bd:rgba(128,128,128,.22);
+  --pri:var(--tg-theme-button-color,#2563eb);
+  --pri-tx:var(--tg-theme-button-text-color,#ffffff);
+  --in:#16a34a;
+  --out:#dc2626;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:var(--tg-theme-secondary-bg-color,#111418);
+    --card:var(--tg-theme-bg-color,#1b2027);
+    --tx:var(--tg-theme-text-color,#e8eaed);
+    --mut:var(--tg-theme-hint-color,#9aa3af);
+    --in:#4ade80;
+    --out:#f87171;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:14px 14px 36px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+h2{font-size:16px;margin:0 0 10px}
+input,button,select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
+button{background:var(--pri);color:var(--pri-tx);border:0;cursor:pointer;font-weight:600;width:auto}
+button.full{width:100%}
+button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.grn{background:var(--in);color:#fff}
+button:disabled{opacity:.6;cursor:wait}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:80px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);padding:8px 10px}
+.tabs button.on{background:var(--pri);color:var(--pri-tx);border-color:var(--pri)}
+.tabs button.on.k{background:var(--in);color:#fff;border-color:var(--in)}
+.tabs button.on.c{background:var(--out);color:#fff;border-color:var(--out)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.res div{background:var(--bg);border-radius:10px;padding:10px 8px;text-align:center}
+.res small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}
+.res b{display:block;font-size:15px;word-break:break-word}
+.k{color:var(--in)}.c{color:var(--out)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--bd);font-size:14px}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.s{text-align:right;white-space:nowrap;font-weight:600}
+td.dt{white-space:nowrap}
+td.dt small{color:var(--mut);margin-left:4px;font-size:12px}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:600}
+.badge.k{background:rgba(22,163,74,.14)}
+.badge.c{background:rgba(220,38,38,.14)}
+.x{background:none;color:var(--mut);padding:4px 8px;border:0}
+.cr{margin-bottom:8px}
+.ch{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:3px}
+.bar{height:7px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%}
+.cb{background:var(--out)}.kb{background:var(--in)}
+.sub{margin:14px 0 8px;font-size:14px;color:var(--mut)}
+.msg{font-size:13px;min-height:18px;margin-top:6px}
+.msg.err{color:var(--out)}.msg.ok{color:var(--in)}
+.empty{color:var(--mut);text-align:center;padding:18px 8px}
+.hide{display:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:520px){
+  .res{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="top">
+      <div>
+        <h1>Salom, <span id="who">foydalanuvchi</span></h1>
+        <div id="per" style="color:var(--mut);font-size:13px;margin-top:2px">Davr: barcha vaqt</div>
+      </div>
+      <div class="btns">
+        <button id="xl" class="grn">Excel (.xlsx)</button>
+        <button id="xlChat" class="sec hide">Chatga yuborish</button>
+      </div>
+    </div>
+
+    <div class="res">
+      <div><small>Jami kirim</small><b class="k" id="ri">0 so'm</b></div>
+      <div><small>Jami chiqim</small><b class="c" id="ro">0 so'm</b></div>
+      <div><small>Qoldiq</small><b id="rb">0 so'm</b></div>
+    </div>
+
+    <div id="cats" class="hide"></div>
+    <div id="topMsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <div class="top" style="margin-bottom:10px">
+      <h2 style="margin:0">Filtr va davr</h2>
+      <button id="toggleAdd" class="sec">+ Yozuv qo'shish</button>
+    </div>
+    <div class="row">
+      <input id="mo" type="month" aria-label="Oy tanlash">
+      <button id="all" class="sec full">Barcha vaqt</button>
+    </div>
+    <div class="tabs" style="margin-bottom:0">
+      <button id="fa" class="on">Hammasi</button>
+      <button id="fk" class="k">Kirim</button>
+      <button id="fc" class="c">Chiqim</button>
+    </div>
+  </div>
+
+  <div id="addCard" class="card hide">
+    <h2>Yangi yozuv</h2>
+    <div class="tabs">
+      <button id="tc" class="on c">Chiqim</button>
+      <button id="tk" class="k">Kirim</button>
+    </div>
+    <div class="row">
+      <input id="nm" placeholder="Nima uchun? (non, taksi, maosh...)">
+      <input id="sm" type="number" inputmode="decimal" placeholder="Summa (so'm)">
+    </div>
+    <div class="row">
+      <input id="dt" type="date">
+      <button id="add" class="full">Saqlash</button>
+    </div>
+    <div id="fe" class="msg err"></div>
+  </div>
+
+  <div class="card">
+    <div class="top" style="margin-bottom:8px">
+      <h2 style="margin:0">Barcha yozuvlar (<span id="cnt">0</span>)</h2>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Sana</th>
+            <th>Turi</th>
+            <th>Nima uchun</th>
+            <th style="text-align:right">Summa</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+    <div id="em" class="empty hide">Hali yozuv yo'q. Botda Kirim yoki Chiqim tugmasini bosib qo'shing.</div>
+  </div>
+
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const $ = id => document.getElementById(id);
+const initData = tg ? (tg.initData || "") : "";
+let items = [];
+let summary = { kirim: 0, chiqim: 0, qoldiq: 0, count: 0, chiqim_by_reason: [], kirim_by_reason: [] };
+let month = "";
+let filterType = "";
+let addType = "c";
+
+const fmt = n => Math.round(n).toLocaleString("ru-RU").replace(/\u00a0/g, " ") + " so'm";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+};
+
+function setStatus(text, isErr = false) {
+  const el = $("topMsg");
+  el.textContent = text;
+  el.className = "msg " + (text ? (isErr ? "err" : "ok") : "");
+}
+
+function authHeaders(extra = {}) {
+  const h = { ...extra };
+  if (initData) h["X-Telegram-Init-Data"] = initData;
+  return h;
+}
+
+function buildQuery() {
+  const q = new URLSearchParams();
+  if (month) q.set("month", month);
+  if (filterType) q.set("type", filterType);
+  return q.toString();
+}
+
+async function loadData() {
+  try {
+    const qs = buildQuery();
+    const res = await fetch("/api/transactions" + (qs ? "?" + qs : ""), { headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus(data.error || "Ma'lumotni yuklab bo'lmadi.", true);
+      return;
+    }
+    if (data.user && data.user.name) $("who").textContent = data.user.name;
+    items = data.items || [];
+    summary = data.summary || summary;
+    render();
+  } catch (e) {
+    setStatus("Server bilan ulanishda xatolik.", true);
+  }
+}
+
+function renderBars(list, title, barClass) {
+  if (!list || !list.length) return "";
+  return "<h2 class='sub'>" + title + "</h2>" + list.slice(0, 8).map(item =>
+    "<div class='cr'><div class='ch'><span>" + esc(item.reason) + "</span><span>" + fmt(item.amount) + " · " + item.percent + "%</span></div>" +
+    "<div class='bar'><i class='" + barClass + "' style='width:" + item.percent + "%'></i></div></div>"
+  ).join("");
+}
+
+function render() {
+  $("per").textContent = month ? "Davr: " + month : "Davr: barcha vaqt";
+  $("ri").textContent = fmt(summary.kirim || 0);
+  $("ro").textContent = fmt(summary.chiqim || 0);
+  const b = summary.qoldiq || 0;
+  $("rb").textContent = (b < 0 ? "−" : "") + fmt(Math.abs(b));
+  $("rb").className = b < 0 ? "c" : "k";
+
+  const barsHtml =
+    renderBars(summary.chiqim_by_reason, "Chiqimlar: nimaga qancha ketdi", "cb") +
+    renderBars(summary.kirim_by_reason, "Kirimlar: qayerdan keldi", "kb");
+  $("cats").innerHTML = barsHtml;
+  $("cats").classList.toggle("hide", !barsHtml);
+
+  $("cnt").textContent = String(items.length);
+  $("tb").innerHTML = items.map(x => {
+    const time = (x.created_at || "").slice(11, 16);
+    const label = x.type === "k" ? "Kirim" : "Chiqim";
+    const sign = x.type === "k" ? "+" : "−";
+    return "<tr>" +
+      "<td class='dt'>" + esc(x.date) + "<small>" + esc(time) + "</small></td>" +
+      "<td><span class='badge " + x.type + "'>" + label + "</span></td>" +
+      "<td>" + esc(x.reason) + "</td>" +
+      "<td class='s " + x.type + "'>" + sign + fmt(x.amount) + "</td>" +
+      "<td><button class='x' data-i='" + x.id + "' title='Ochirish'>✕</button></td>" +
+      "</tr>";
+  }).join("");
+  $("em").classList.toggle("hide", items.length > 0);
+}
+
+$("mo").onchange = () => { month = $("mo").value; loadData(); };
+$("all").onclick = () => { month = ""; $("mo").value = ""; loadData(); };
+
+function setFilterType(t) {
+  filterType = t;
+  $("fa").className = t === "" ? "on" : "";
+  $("fk").className = "k" + (t === "k" ? " on" : "");
+  $("fc").className = "c" + (t === "c" ? " on" : "");
+  loadData();
+}
+$("fa").onclick = () => setFilterType("");
+$("fk").onclick = () => setFilterType("k");
+$("fc").onclick = () => setFilterType("c");
+
+$("toggleAdd").onclick = () => {
+  const hidden = $("addCard").classList.toggle("hide");
+  $("toggleAdd").textContent = hidden ? "+ Yozuv qo'shish" : "Yopish";
+};
+$("tc").onclick = () => { addType = "c"; $("tc").className = "on c"; $("tk").className = "k"; };
+$("tk").onclick = () => { addType = "k"; $("tk").className = "on k"; $("tc").className = "c"; };
+$("dt").value = today();
+
+$("add").onclick = async () => {
+  const reason = $("nm").value.trim();
+  const amount = parseFloat($("sm").value);
+  const date = $("dt").value || today();
+  if (!reason) { $("fe").textContent = "Nima uchun ekanini yozing."; return; }
+  if (!(amount > 0)) { $("fe").textContent = "Summani to'g'ri kiriting."; return; }
+  $("fe").textContent = "";
+  $("add").disabled = true;
+  try {
+    const res = await fetch("/api/transactions", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ type: addType, reason, amount, date })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      $("fe").textContent = data.error || "Saqlab bo'lmadi.";
+    } else {
+      $("nm").value = "";
+      $("sm").value = "";
+      setStatus("✅ Yozuv saqlandi.");
+      await loadData();
+    }
+  } catch (e) {
+    $("fe").textContent = "Tarmoq xatoligi.";
+  }
+  $("add").disabled = false;
+};
+
+$("tb").onclick = async e => {
+  const id = e.target.getAttribute("data-i");
+  if (!id) return;
+  try {
+    const res = await fetch("/api/transactions/" + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: authHeaders()
+    });
+    if (res.ok) {
+      setStatus("Yozuv o'chirildi.");
+      await loadData();
+    } else {
+      setStatus("O'chirib bo'lmadi.", true);
+    }
+  } catch (err) {
+    setStatus("Tarmoq xatoligi.", true);
+  }
+};
+
+$("xl").onclick = async () => {
+  if (!items.length) {
+    setStatus("Excel qilish uchun yozuv yo'q.", true);
+    return;
+  }
+  const q = new URLSearchParams();
+  if (month) q.set("month", month);
+  if (filterType) q.set("type", filterType);
+  if (initData) q.set("initData", initData);
+  const url = window.location.origin + "/api/export.xlsx?" + q.toString();
+  const filename = month ? "hisobot-" + month + ".xlsx" : "hisobot.xlsx";
+
+  if (tg && typeof tg.downloadFile === "function") {
+    tg.downloadFile({ url, file_name: filename });
+    setStatus("Excel fayl yuklanmoqda...");
+    return;
+  }
+
+  $("xl").disabled = true;
+  try {
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      setStatus(err.error || "Excel tayyorlab bo'lmadi.", true);
+    } else {
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      setStatus("✅ Excel yuklab olindi.");
+    }
+  } catch (e) {
+    setStatus("Excel yuklashda xatolik.", true);
+  }
+  $("xl").disabled = false;
+};
+
+if (initData) {
+  $("xlChat").classList.remove("hide");
+}
+$("xlChat").onclick = async () => {
+  if (!items.length) {
+    setStatus("Yuborish uchun yozuv yo'q.", true);
+    return;
+  }
+  $("xlChat").disabled = true;
+  try {
+    const res = await fetch("/api/send-excel", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ month, type: filterType })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus(data.error || "Chatga yuborib bo'lmadi.", true);
+    } else {
+      setStatus("✅ Excel fayl Telegram chatga yuborildi!");
+    }
+  } catch (e) {
+    setStatus("Yuborishda xatolik.", true);
+  }
+  $("xlChat").disabled = false;
+};
+
+loadData();
+</script>
+</body>
+</html>
