@@ -121,6 +121,7 @@ def create_router(config: Config) -> Router:
             username=user.username or "",
             full_name=_display_name(message),
             tz=config.tz,
+            database_url=config.database_url,
         )
 
     async def _start_entry(message: Message, state: FSMContext, entry_type: str) -> None:
@@ -181,7 +182,11 @@ def create_router(config: Config) -> Router:
             await message.answer("⛔ Bu buyruq faqat admin uchun.")
             return
 
-        stats = get_admin_stats(config.db_path, tz=config.tz)
+        stats = get_admin_stats(
+            config.db_path,
+            tz=config.tz,
+            database_url=config.database_url,
+        )
         lines = [
             "👑 <b>Admin panel — Statistika</b>",
             "",
@@ -207,7 +212,11 @@ def create_router(config: Config) -> Router:
         _track_user(message)
         if not message.from_user:
             return
-        rows = list_transactions(config.db_path, user_id=message.from_user.id)
+        rows = list_transactions(
+            config.db_path,
+            user_id=message.from_user.id,
+            database_url=config.database_url,
+        )
         if not rows:
             await message.answer(
                 "Hali yozuv yo'q. Avval <b>📥 Kirim</b> yoki <b>📤 Chiqim</b> qo'shing.",
@@ -267,6 +276,7 @@ def create_router(config: Config) -> Router:
             reason=reason,
             amount=amount,
             tz=config.tz,
+            database_url=config.database_url,
         )
         await state.clear()
 

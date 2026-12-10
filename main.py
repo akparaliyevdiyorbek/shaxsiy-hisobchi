@@ -23,7 +23,11 @@ logger = logging.getLogger(__name__)
 
 async def run() -> None:
     config = load_config()
-    init_db(config.db_path)
+    init_db(config.db_path, database_url=config.database_url)
+    logger.info(
+        "Database backend: %s",
+        "PostgreSQL (DATABASE_URL)" if config.database_url else f"SQLite ({config.db_path})",
+    )
 
     bot: Bot | None = Bot(token=config.bot_token) if config.bot_token else None
     app = create_web_app(config, bot=bot)

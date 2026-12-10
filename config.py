@@ -24,6 +24,7 @@ class Config:
     dev_mode: bool
     dev_user_id: int
     admin_ids: tuple[int, ...] = ()
+    database_url: str = ""
 
     @property
     def has_https_mini_app(self) -> bool:
@@ -64,6 +65,10 @@ def load_config(env_file: Path | None = None) -> Config:
         elif railway_domain:
             mini_app_url = f"https://{railway_domain}"
 
+    raw_db_url = os.getenv("DATABASE_URL", "").strip()
+    if raw_db_url.startswith("postgres://"):
+        raw_db_url = "postgresql://" + raw_db_url[len("postgres://") :]
+
     return Config(
         bot_token=os.getenv("BOT_TOKEN", "").strip(),
         mini_app_url=mini_app_url,
@@ -74,4 +79,5 @@ def load_config(env_file: Path | None = None) -> Config:
         dev_mode=dev_mode,
         dev_user_id=int(os.getenv("DEV_USER_ID", "100001")),
         admin_ids=_parse_admin_ids(os.getenv("ADMIN_IDS", "")),
+        database_url=raw_db_url,
     )

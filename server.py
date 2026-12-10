@@ -35,6 +35,7 @@ def _resolve_user(request: web.Request, config: Config) -> TelegramUser:
             user_id=user.id,
             full_name=user.name,
             tz=config.tz,
+            database_url=config.database_url,
         )
         return user
 
@@ -70,7 +71,12 @@ def create_web_app(config: Config, bot: Bot | None = None) -> web.Application:
 
         month, entry_type = _parse_filters(request)
         # Summary is computed over all entries of the selected month (not filtered by type tab)
-        month_rows = list_transactions(config.db_path, user_id=user.id, month=month)
+        month_rows = list_transactions(
+            config.db_path,
+            user_id=user.id,
+            month=month,
+            database_url=config.database_url,
+        )
         items = (
             [r for r in month_rows if r["type"] == entry_type]
             if entry_type in ("k", "c")
@@ -121,6 +127,7 @@ def create_web_app(config: Config, bot: Bot | None = None) -> web.Application:
             amount=amount,
             tz=config.tz,
             date_str=date_str or None,
+            database_url=config.database_url,
         )
         return web.json_response({"item": item}, status=201)
 
@@ -135,7 +142,12 @@ def create_web_app(config: Config, bot: Bot | None = None) -> web.Application:
         except ValueError:
             return web.json_response({"error": "Noto'g'ri ID."}, status=400)
 
-        deleted = delete_transaction(config.db_path, user_id=user.id, tx_id=tx_id)
+        deleted = delete_transaction(
+            config.db_path,
+            user_id=user.id,
+            tx_id=tx_id,
+            database_url=config.database_url,
+        )
         if not deleted:
             return web.json_response({"error": "Yozuv topilmadi."}, status=404)
         return web.json_response({"ok": True})
@@ -148,7 +160,11 @@ def create_web_app(config: Config, bot: Bot | None = None) -> web.Application:
 
         month, entry_type = _parse_filters(request)
         rows = list_transactions(
-            config.db_path, user_id=user.id, month=month, entry_type=entry_type
+            config.db_path,
+            user_id=user.id,
+            month=month,
+            entry_type=entry_type,
+            database_url=config.database_url,
         )
         period_label = month or "Barcha vaqt"
         xlsx_bytes = build_excel_bytes(rows, period_label=period_label)
@@ -182,7 +198,11 @@ def create_web_app(config: Config, bot: Bot | None = None) -> web.Application:
         entry_type = raw_type if raw_type in ("k", "c") else None
 
         rows = list_transactions(
-            config.db_path, user_id=user.id, month=month, entry_type=entry_type
+            config.db_path,
+            user_id=user.id,
+            month=month,
+            entry_type=entry_type,
+            database_url=config.database_url,
         )
         if not rows:
             return web.json_response({"error": "Yuborish uchun yozuv yo'q."}, status=400)

@@ -294,8 +294,10 @@ def test_config_cloud_url_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert cfg.has_https_mini_app is True
 
     monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://hisobchi.onrender.com/")
+    monkeypatch.setenv("DATABASE_URL", "postgres://user:pass@db.neon.tech/neondb?sslmode=require")
     cfg_render = load_config(env_file=empty_env)
     assert cfg_render.mini_app_url == "https://hisobchi.onrender.com"
+    assert cfg_render.database_url == "postgresql://user:pass@db.neon.tech/neondb?sslmode=require"
 
 
 def test_admin_stats_and_commands(tmp_path: Path) -> None:
